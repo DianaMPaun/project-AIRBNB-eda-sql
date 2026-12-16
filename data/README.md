@@ -1,106 +1,278 @@
-# The datasets
+# Amsterdam Airbnb — From Data to Insight
 
-Three options, all licence-clear and all rich enough to normalise into 3+ tables. Pick one on launch day and stay with it.
+### A SQL-driven analysis of Amsterdam's short-term rental market
 
-Nothing in `data/` is committed. Download with the script at the repo root:
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![SQL](https://img.shields.io/badge/SQL-025E8C)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite)
+![Pandas](https://img.shields.io/badge/Pandas-150458?logo=pandas)
+![Matplotlib](https://img.shields.io/badge/Matplotlib-Visualization-orange)
+![Jupyter](https://img.shields.io/badge/Jupyter-F37626?logo=jupyter&logoColor=white)
 
-```bash
-python download_data.py payments    # or: airbnb, retail
-python download_data.py all         # all three, if you want to browse before choosing
+## Project Overview
+
+This project explores the Airbnb accommodation market in Amsterdam through a complete data pipeline, from raw data acquisition to relational database design, SQL analysis and data visualization.
+
+The objective is to identify meaningful patterns in listing prices, host performance, historical review activity, seasonality and customer engagement.
+
+The project was developed as part of Ironhack's Data Science & Machine Learning programme — Project 1: SQL, From Data to Insight.
+
+## Dataset
+
+The data was obtained from Inside Airbnb and includes a September 2026 snapshot of Airbnb listings in Amsterdam and their historical reviews.
+
+| Dataset | Records | Description |
+|---|---:|---|
+| Listings | 10,612 | Property, host, pricing and rating information |
+| Reviews | 571,927 | Historical customer review records |
+| Unique hosts | 9,231 | Host information |
+| Neighbourhoods | 22 | Geographical areas |
+
+**Listing scrape date:** 17 September 2026
+
+**Review period:** August 2010 – September 2026
+
+### Data Source and Licence
+
+Data provided by [Inside Airbnb](https://insideairbnb.com/get-the-data/), licensed under the [Creative Commons Attribution 4.0 International Licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+
+The original data was cleaned, transformed and reorganized into a relational database for analytical purposes.
+
+Raw data and generated database files are not included in this repository. They can be reproduced using the provided download script and processing notebook.
+
+## Research Questions
+
+1. How do Airbnb listing prices vary across neighbourhoods, room types and accommodation capacities?
+2. Do Superhost listings receive more reviews and higher customer ratings?
+3. How has Airbnb review activity evolved over time?
+4. Are there seasonal patterns in review activity?
+5. Is review activity concentrated among a small proportion of listings?
+
+## Project Workflow
+
+```text
+Data Acquisition
+       |
+Exploratory Data Analysis
+       |
+Data Cleaning and Transformation
+       |
+Relational Database Design
+       |
+SQLite Database
+       |
+SQL Analysis
+       |
+Data Visualization
+       |
+Insights and Conclusions
 ```
 
-Files land in `data/raw/`. Your cleaned, one-CSV-per-table output goes in `data/clean/`. Both are gitignored, so someone cloning your repo re-runs the script rather than pulling 130 MB out of GitHub.
+## Database Architecture
 
----
+The relational database consists of four interconnected tables containing a total of 591,792 records.
 
-## Option 1 — Ironhack Payments · *gentler start*
+| Table | Records | Primary Key |
+|---|---:|---|
+| hosts | 9,231 | host_id |
+| neighbourhoods | 22 | neighbourhood_id |
+| listings | 10,612 | id |
+| reviews | 571,927 | id, listing_id |
 
-Real usage data from Ironhack Payments, a cash-advance service. **Two related tables ready-made**, which is the friendliest starting point: the join already exists, so you spend your Tuesday on lookup tables rather than on getting a join to work at all.
+### Entity Relationship Diagram
 
-| File | Rows | What it is |
-|---|---|---|
-| `cash_requests.csv` | 23,970 | One row per cash advance: amount, status, user, and the dates it moved through. |
-| `fees.csv` | 21,061 | One row per fee charged, with `cash_request_id` pointing at the request it belongs to. |
-| `data_dictionary.xlsx` | — | What every column means. Read this first. |
+![Amsterdam Airbnb ERD](images/erd.png)
 
-**Business questions it supports.** How often do users come back, and does that change by signup cohort? What share of advances end in a payment incident, and is it worse for instant transfers than regular ones? Which fee types generate the most revenue? Are users who pay a postpone fee more or less likely to default later?
+The database implements three one-to-many relationships:
 
-> [!IMPORTANT]
-> **Two tables is one short of the 3-table minimum — you must normalise.** This is the work, not a problem with the dataset. Every one of these is a ready-made lookup table (Option A in the brief):
->
-> | Source column | Distinct values | Suggested table |
-> |---|---|---|
-> | `cash_requests.status` | 7 | `request_status` |
-> | `cash_requests.transfer_type` | 2 | `transfer_type` |
-> | `cash_requests.recovery_status` | 4 | `recovery_status` |
-> | `fees.type` | 3 | `fee_type` |
-> | `fees.status` | 4 | `fee_status` |
-> | `fees.category` | 2 | `fee_category` |
-> | `fees.charge_moment` | 2 | `charge_moment` |
->
-> There is also a `users` table hiding in `cash_requests.user_id` (10,798 distinct users): aggregate first-request date and request count per user into its own table, and you have a table that describes something real rather than just a label with an id attached.
->
-> Pick three or four of these, not all seven. A schema with eight two-row tables is worse design than one with three meaningful ones, and the rubric grades whether your relationships make sense.
+- One host can manage multiple listings.
+- One neighbourhood can contain multiple listings.
+- One listing can receive multiple reviews.
 
-**Licence.** Ironhack's own teaching dataset, published in [`ironhack-labs/project-1-ironhack-payments-2-en`](https://github.com/ironhack-labs/project-1-ironhack-payments-2-en) for use in this bootcamp. Use it for your coursework; do not republish it elsewhere.
+A composite primary key is used in the reviews table to ensure the uniqueness of each review-listing combination.
 
-<br>
+Database validation confirmed that there were no foreign key violations or SQLite integrity errors.
 
-## Option 2 — Inside Airbnb · *middle · the reference solution uses this one*
+## Key Findings
 
-A quarterly snapshot of every Airbnb listing in a city. Barcelona is the default; the script takes any city Inside Airbnb publishes.
+### Pricing Patterns
 
-| File | Rows (Barcelona) | What it is |
-|---|---|---|
-| `listings.csv` | 15,293 | One row per listing, 90 columns: price, room type, neighbourhood, district, host, review scores, availability. |
-| `reviews.csv` | 1,033,523 | One row per review: `listing_id` and `date`. A second table worth analysing on its own, joined on a key that already exists. |
+- De Pijp - Rivierenbuurt has the highest average listing price (394.82).
+- Bijlmer-Centrum has the lowest average listing price (147.53).
+- Entire homes and apartments are approximately 4.3 times as expensive as shared rooms on average.
+- Larger properties generally have higher total prices, although prices per guest do not consistently decrease.
 
-**Business questions it supports.** Which districts command the highest price per night, and does that hold once you adjust for how many people a listing sleeps? Do entire homes score better on reviews than private rooms? Where is hosting most professionalised — which neighbourhoods have the highest listings-per-host? How has review volume moved over time, and did some neighbourhoods peak earlier than others?
+### Superhost Performance
 
-**Why it is the middle option.** `listings.csv` has an obvious two-level hierarchy in it — `neighbourhood_group_cleansed` is the district, `neighbourhood_cleansed` is the neighbourhood inside it — so your joins mean something instead of just resolving a code to a label. But you do have to find it, and `price` arrives as a string like `"$120.00"` that needs cleaning before it is a number.
+- Superhost listings have an average customer rating of 4.87, compared with 4.84 for regular host listings.
+- Superhost listings receive approximately 5.66 times as many lifetime reviews.
+- During the last 12 months, Superhost listings received approximately 4.33 times as many reviews.
 
-```bash
-python download_data.py airbnb                              # Barcelona, the pinned snapshot
-python download_data.py airbnb --city madrid                # another city
+### Historical Review Activity
+
+- Review activity declined by 63.39% in 2020, coinciding with the COVID-19 pandemic.
+- Annual review activity surpassed pre-pandemic levels in 2022.
+- In 2025, the dataset recorded 88,208 reviews, the highest annual total among complete calendar years.
+
+### Seasonality
+
+- August records the highest review activity, with 46,651 reviews.
+- January records the lowest review activity, with 22,782 reviews.
+- Review activity remains relatively high from spring through early autumn.
+
+### Review Concentration
+
+- The top 20% of listings account for 83.33% of total review activity.
+- The top 40% account for approximately 93.83%.
+- The bottom 20% account for only 0.29%.
+
+The distribution closely follows the Pareto principle.
+
+## Hypothesis Evaluation
+
+| Research Question | Evaluation |
+|---|---|
+| Pricing patterns | Partially supported |
+| Superhost performance | Supported |
+| Historical review activity | Supported |
+| Seasonality | Supported |
+| Review concentration | Supported |
+
+The evaluations are based on descriptive evidence rather than formal statistical hypothesis testing.
+
+## Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python | Data processing and visualization |
+| Pandas | Data exploration and transformation |
+| NumPy | Numerical operations |
+| SQLite | Relational database |
+| SQL | Analytical queries |
+| Matplotlib | Data visualization |
+| Seaborn | Statistical visualization |
+| Jupyter Notebook | Analysis and reporting |
+| DB Browser for SQLite | Database inspection |
+| Git and GitHub | Version control |
+
+### SQL Techniques
+
+The analytical queries use relational joins, aggregations, grouping, conditional expressions, subqueries, common table expressions and window functions.
+
+## Repository Structure
+
+```text
+project-AIRBNB/
+|
+├── data/
+│   ├── raw/
+│   ├── clean/
+│   └── project.db
+|
+├── images/
+│   └── erd.png
+|
+├── notebooks/
+│   ├── 01a_eda_listings.ipynb
+│   ├── 01b_eda_reviews.ipynb
+│   ├── 02_processing.ipynb
+│   └── 03_hypothesis_and_visualization.ipynb
+|
+├── sql/
+│   ├── schema.sql
+│   └── queries.sql
+|
+├── src/
+│   └── functions.py
+|
+├── download_data.py
+├── requirements.txt
+├── .gitignore
+├── RUBRIC.md
+└── README.md
 ```
 
-`reviews.csv.gz` is 133 MB compressed. The script keeps the `.gz` and reads it directly — pandas handles gzip transparently, so there is no need to expand it.
+Raw data, cleaned datasets and the SQLite database are generated locally and excluded from version control.
 
-**Licence.** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You must credit the source. Put this line in your README and on your data-acquisition slide:
+## Installation and Reproducibility
 
-> Data from [Inside Airbnb](http://insideairbnb.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+### 1. Clone the repository
 
-<br>
+Clone this repository using its GitHub URL and open the project directory.
 
-## Option 3 — Online Retail II · *hardest · design it all yourself*
+### 2. Install dependencies
 
-Two years of transactions from a UK online gift retailer. **1,067,371 rows in a single flat sheet** — no tables, no keys, no hierarchy. Everything is yours to design.
+Using a fresh Python virtual environment:
 
-| File | Rows | What it is |
-|---|---|---|
-| `online_retail_II.csv` | 1,067,371 | `Invoice`, `StockCode`, `Description`, `Quantity`, `InvoiceDate`, `Price`, `Customer ID`, `Country`. The script concatenates both year sheets. |
+```bash
+pip install -r requirements.txt
+```
 
-**Business questions it supports.** Who are the highest-value customers and what share of revenue do they account for? Which products are bought together? How does revenue move across the year, and which countries drive the growth? What proportion of transactions are returns (negative `Quantity`), and which products are returned most?
+### 3. Download the datasets
 
-**Why it is the hardest.** A million rows is slow if you are careless, and the normalisation is genuinely open: `customers`, `products`, `invoices` and `invoice_lines` is one reasonable design, but you have to notice that an invoice is a header with many lines before you can model it. There are also real data-quality traps — negative quantities are returns, missing `Customer ID` means a guest checkout, and some `StockCode` values are not products at all (`POST`, `BANK CHARGES`, `M` for manual).
+```bash
+python download_data.py
+```
 
-**Licence.** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cite it:
+The datasets will be downloaded into `data/raw/`.
 
-> Chen, D. (2019). *Online Retail II* [Dataset]. UCI Machine Learning Repository. <https://doi.org/10.24432/C5CG6D>. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+### 4. Launch JupyterLab
 
-<br>
+```bash
+jupyter lab
+```
 
----
+### 5. Execute the notebooks
 
-## Bringing your own dataset
+Run the notebooks in the following order:
 
-You may, and you are graded on exactly the same [rubric](../RUBRIC.md). Two conditions:
+1. `01a_eda_listings.ipynb`
+2. `01b_eda_reviews.ipynb`
+3. `02_processing.ipynb`
+4. `03_hypothesis_and_visualization.ipynb`
 
-- **It must support at least two genuinely related tables** — a real foreign-key relationship, not one flat file you split arbitrarily. Without that, the *Database design* criterion has nothing to assess.
-- **Its licence must permit educational use.** Check before you start. Anything marked *NonCommercial* is a grey area for a bootcamp; anything with no stated licence at all is a no.
+The processing notebook generates the cleaned datasets and creates the SQLite database.
 
-Clear it with your teacher on launch day. Not on Wednesday.
+The final notebook contains the SQL analysis, visualizations, interpretations, conclusions and limitations.
 
-## Attribution, in one place
+## Final Analytical Report
 
-Whatever you use, your project README must name the source and its licence. For the two CC BY datasets that is a requirement of the licence, not a nicety — attribution is the only thing CC BY asks of you in return.
+[View the complete analytical report](notebooks/03_hypothesis_and_visualization.ipynb)
+
+The report contains ten analytical visualizations covering all five research questions.
+
+## Limitations
+
+- Approximately 43.09% of listings have missing prices.
+- Extreme price values may influence arithmetic means.
+- Some accommodation categories contain relatively few observations.
+- Historical reviews represent listings included in the current snapshot.
+- The years 2010 and 2026 are incomplete.
+- Review activity does not directly measure bookings, occupancy, revenue or profitability.
+- Observed associations do not establish causation.
+
+## Future Improvements
+
+- Develop Machine Learning models for listing price prediction.
+- Apply Natural Language Processing to customer reviews.
+- Perform sentiment analysis and topic modelling.
+- Cluster listings based on property characteristics.
+- Develop an interactive Streamlit dashboard.
+- Build an AI-powered natural-language-to-SQL assistant.
+- Incorporate additional historical snapshots and geographical data.
+
+## Presentation
+
+Project presentation slides will be added to this repository.
+
+## Author
+
+**Diana Paun**
+
+Data Analyst | Data Science & Machine Learning | AI Engineering
+
+## Acknowledgements
+
+- Inside Airbnb — for providing publicly available data.
+- Ironhack — for the project framework and learning resources.
+
