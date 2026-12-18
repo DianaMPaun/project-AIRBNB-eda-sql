@@ -262,9 +262,13 @@ The report contains ten analytical visualizations covering all five research que
 - Build an AI-powered natural-language-to-SQL assistant.
 - Incorporate additional historical snapshots and geographical data.
 
-## Presentation
+## Project Presentation
 
-Project presentation slides will be added to this repository.
+The final presentation summarizes the research questions,
+data preparation, relational database architecture,
+SQL analysis, key findings and future work.
+
+[View the final presentation (PDF)](presentation/Amsterdam-Airbnb-Beyond-the-Listings.pdf)
 
 ## Author
 
