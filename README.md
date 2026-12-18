@@ -48,12 +48,14 @@ The findings may provide useful insights for:
 
 ---
 
-## 3. Data Source
+## 3. Data Source and Licence
 
-The datasets were obtained from
-[Inside Airbnb](https://insideairbnb.com/get-the-data/),
-an independent project providing publicly available
-data about Airbnb listings worldwide.
+Data from [Inside Airbnb](https://insideairbnb.com/get-the-data/),
+licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+The original data was cleaned, transformed and reorganized into a relational database for analytical purposes.
+
+Raw data and generated database files are not included in this repository. They can be reproduced using the provided download script and processing notebook.
 
 **Location:** Amsterdam, Netherlands
 
@@ -376,18 +378,18 @@ project-AIRBNB/
 ├── src/
 │   └── functions.py
 │
-├── download_data.py
-├── requirements.txt
 ├── .gitignore
-├── RUBRIC.md
-└── README.md
+├── download_data.py
+├── README.md
+└── requirements.txt
 ```
 
-Raw datasets, generated CSV files and the SQLite
-database are excluded from version control and
-can be regenerated locally.
+Raw datasets, generated CSV files, the SQLite database
+and the local Python virtual environment (`.venv/`)
+are excluded from version control.
 
----
+All generated data files can be reproduced locally
+by executing the data acquisition script and ETL pipeline.
 
 ## 10. Installation and Reproducibility
 
@@ -489,9 +491,13 @@ Potential extensions of this project include:
 
 ---
 
-## 14. Presentation
+## Project Presentation
 
-The final project presentation will be added here.
+The final presentation summarizes the research questions,
+data preparation, relational database architecture,
+SQL analysis, key findings and future work.
+
+[View the final presentation (PDF)](presentation/Amsterdam-Airbnb-Beyond-the-Listings.pdf)
 
 ---
 
