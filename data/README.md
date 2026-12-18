@@ -34,7 +34,8 @@ The data was obtained from Inside Airbnb and includes a September 2026 snapshot 
 
 ### Data Source and Licence
 
-Data provided by [Inside Airbnb](https://insideairbnb.com/get-the-data/), licensed under the [Creative Commons Attribution 4.0 International Licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+Data from [Inside Airbnb](https://insideairbnb.com/get-the-data/),
+licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 The original data was cleaned, transformed and reorganized into a relational database for analytical purposes.
 
